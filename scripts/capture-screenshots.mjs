@@ -22,7 +22,7 @@ const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 
 const page = await desktop.newPage()
 
 await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
-await page.getByRole('heading', { name: /simple online appointments/i }).waitFor()
+await page.getByRole('heading', { level: 1 }).first().waitFor()
 await page.getByAltText(/doctor speaking with a patient/i).evaluate((image) => {
   if (image.complete && image.naturalWidth > 0) return
   return new Promise((resolve, reject) => {
@@ -47,7 +47,11 @@ if (ownerEmail && ownerPassword) {
   await waitForPage(page)
   await page.screenshot({ path: 'public/screenshots/admin-dashboard.png', fullPage: false })
 } else {
-  console.log('Admin screenshot skipped (demo login not provided)')
+  await page.goto(`${baseURL}/admin`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: /view sample dashboard/i }).click()
+  await page.getByText(/sample dashboard:/i).waitFor()
+  await waitForPage(page)
+  await page.screenshot({ path: 'public/screenshots/admin-dashboard.png', fullPage: false })
 }
 
 await desktop.close()
@@ -55,7 +59,7 @@ await desktop.close()
 const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })
 const mobilePage = await mobile.newPage()
 await mobilePage.goto(baseURL, { waitUntil: 'domcontentloaded' })
-await mobilePage.getByRole('heading', { name: /simple online appointments/i }).waitFor()
+await mobilePage.getByRole('heading', { level: 1 }).first().waitFor()
 await mobilePage.getByAltText(/doctor speaking with a patient/i).evaluate((image) => {
   if (image.complete && image.naturalWidth > 0) return
   return new Promise((resolve, reject) => {

@@ -119,6 +119,17 @@ test('protects the admin dashboard behind authentication', async ({ page }) => {
   await expect(page.getByText(/supabase credentials are not configured/i)).toBeVisible()
 })
 
+test('opens a read-only sample dashboard with fictional Nepal data', async ({ page }) => {
+  await page.goto('/admin')
+  await page.getByRole('button', { name: /view sample dashboard/i }).click()
+
+  await expect(page.getByText(/sample dashboard:/i)).toBeVisible()
+  await expect(page.getByRole('button', { name: /appointments \(8\)/i })).toBeVisible()
+  await expect(page.getByText('Sagar Shrestha').first()).toBeVisible()
+  await expect(page.getByText('Asmita Karki').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /exit demo/i }).first()).toBeVisible()
+})
+
 test('renders public routes and a useful not-found page', async ({ page }) => {
   for (const [path, heading] of [
     ['/services', /our services/i],

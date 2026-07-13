@@ -48,11 +48,21 @@ with demo_dates as (
 )
 insert into appointments (id, patient_name, age, gender, phone, email, doctor_id, service_id, service, date, time, symptoms, status, is_follow_up, is_repeat_patient, created_at)
 select * from (
-  select 'DEMO-APT-001', 'Maya Sample', 29, 'Female', '9800000001', 'maya.sample@example.com', 'DOC001', 'SRV001', 'General Consultation', general_date, '09:00'::time, 'Sample routine consultation', 'Confirmed', false, false, now() - interval '2 hours' from demo_dates
+  select 'DEMO-APT-001', 'Sagar Shrestha', 32, 'Male', '9800000001', 'sagar.demo@example.com', 'DOC001', 'SRV001', 'General Consultation', general_date, '09:00'::time, 'Headache and mild fever since yesterday', 'Confirmed', false, true, now() - interval '3 hours' from demo_dates
   union all
-  select 'DEMO-APT-002', 'Aarav Sample', 41, 'Male', '9800000002', 'aarav.sample@example.com', 'DOC002', 'SRV002', 'Dental Checkup', dental_date, '10:00'::time, 'Sample dental checkup', 'Pending', false, false, now() - interval '1 hour' from demo_dates
+  select 'DEMO-APT-002', 'Asmita Karki', 27, 'Female', '9800000002', 'asmita.demo@example.com', 'DOC002', 'SRV002', 'Dental Checkup', dental_date, '10:00'::time, 'Routine dental checkup and cleaning', 'Pending', false, false, now() - interval '2 hours' from demo_dates
   union all
-  select 'DEMO-APT-003', 'Rohan Sample', 35, 'Other', '9800000003', 'rohan.sample@example.com', 'DOC003', 'SRV003', 'Physiotherapy', physio_date, '14:00'::time, 'Sample mobility assessment', 'Pending', true, false, now() - interval '30 minutes' from demo_dates
+  select 'DEMO-APT-003', 'Bikash Thapa', 44, 'Male', '9800000003', 'bikash.demo@example.com', 'DOC003', 'SRV003', 'Physiotherapy', physio_date, '14:00'::time, 'Lower back pain after lifting a heavy box', 'Confirmed', true, true, now() - interval '8 hours' from demo_dates
+  union all
+  select 'DEMO-APT-004', 'Nirmala Gurung', 36, 'Female', '9800000004', 'nirmala.demo@example.com', 'DOC001', 'SRV001', 'General Consultation', general_date, '09:30'::time, 'Seasonal allergy and throat irritation', 'Pending', false, false, now() - interval '5 hours' from demo_dates
+  union all
+  select 'DEMO-APT-005', 'Prakash Rai', 51, 'Male', '9800000005', 'prakash.demo@example.com', 'DOC002', 'SRV002', 'Dental Checkup', dental_date, '10:30'::time, 'Pain in the lower right tooth while chewing', 'Confirmed', false, true, now() - interval '12 hours' from demo_dates
+  union all
+  select 'DEMO-APT-006', 'Sunita Lama', 29, 'Female', '9800000006', 'sunita.demo@example.com', 'DOC003', 'SRV003', 'Physiotherapy', physio_date, '15:00'::time, 'Follow-up for knee mobility exercises', 'Pending', true, true, now() - interval '20 hours' from demo_dates
+  union all
+  select 'DEMO-APT-007', 'Ramesh Maharjan', 40, 'Male', '9800000007', 'ramesh.demo@example.com', 'DOC001', 'SRV001', 'General Consultation', general_date, '10:00'::time, 'Follow-up after a viral fever', 'Confirmed', true, true, now() - interval '1 day' from demo_dates
+  union all
+  select 'DEMO-APT-008', 'Kabita Poudel', 34, 'Female', '9800000008', 'kabita.demo@example.com', 'DOC002', 'SRV002', 'Dental Checkup', dental_date, '11:00'::time, 'Dental sensitivity consultation', 'Pending', false, false, now() - interval '2 days' from demo_dates
 ) demo_rows
 on conflict (id) do update set
   patient_name = excluded.patient_name, age = excluded.age, gender = excluded.gender,
@@ -64,8 +74,10 @@ on conflict (id) do update set
 
 insert into enquiries (id, name, phone, email, subject, category, message, status, submitted_at, admin_reply, replied_at)
 values
-  ('DEMO-ENQ-001', 'Nisha Sample', '9800000011', 'nisha.sample@example.com', 'Consultation fee', 'Fees', 'Could you please tell me the consultation fee?', 'Pending', now() - interval '90 minutes', '', null),
-  ('DEMO-ENQ-002', 'Kiran Sample', '9800000012', 'kiran.sample@example.com', 'Saturday availability', 'Doctor Availability', 'Is a general physician available on Saturday?', 'Resolved', now() - interval '1 day', 'Yes, Saturday appointments are available until 2 PM.', now() - interval '20 hours')
+  ('DEMO-ENQ-001', 'Anisha Basnet', '9800000011', 'anisha.demo@example.com', 'Consultation fee', 'Fees', 'What is the fee for a general consultation?', 'Pending', now() - interval '1 hour', '', null),
+  ('DEMO-ENQ-002', 'Dipesh Khadka', '9800000012', 'dipesh.demo@example.com', 'Saturday appointment', 'Doctor Availability', 'Is the general physician available this Saturday morning?', 'Pending', now() - interval '6 hours', '', null),
+  ('DEMO-ENQ-003', 'Sarita Tamang', '9800000013', 'sarita.demo@example.com', 'Physiotherapy follow-up', 'Follow-up', 'Can I continue my physiotherapy sessions next week?', 'Resolved', now() - interval '28 hours', 'Yes. Please choose an available physiotherapy slot from the booking page.', now() - interval '22 hours'),
+  ('DEMO-ENQ-004', 'Nabin Adhikari', '9800000014', 'nabin.demo@example.com', 'Dental report', 'Reports', 'When can I collect the summary from my dental visit?', 'Resolved', now() - interval '50 hours', 'The visit summary is ready at the reception desk.', now() - interval '30 hours')
 on conflict (id) do update set
   name = excluded.name, phone = excluded.phone, email = excluded.email,
   subject = excluded.subject, category = excluded.category, message = excluded.message,

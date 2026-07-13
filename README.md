@@ -8,6 +8,12 @@ Patients can check the doctors and services, choose an available time and book a
 
 > This is a learning project. The clinic, doctors and patient details shown in the demo are not real.
 
+## Try the sample dashboard
+
+Open the [Admin page](https://clinic-booking-platform.vercel.app/admin) and click **View Sample Dashboard**. It loads eight fictional Nepali patients, upcoming appointments, patient history and sample enquiries without asking for a login.
+
+The sample dashboard is read-only. Phone, email and WhatsApp actions are disabled because all contact details are placeholders.
+
 ## Screenshots
 
 ### Home page
@@ -29,6 +35,7 @@ Patients can check the doctors and services, choose an available time and book a
 - Send an enquiry to the clinic
 - Responsive design for desktop and mobile
 - Admin login and dashboard
+- Read-only sample dashboard with fictional Nepali data
 - Search and manage appointments
 - View patients and their appointment history
 - Manage doctors, services and closed dates

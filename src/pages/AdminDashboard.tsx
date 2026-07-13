@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
 import { formatDate, formatTime, getToday } from '../lib/utils'
 import type { Appointment, AdminProfile } from '../types'
+import { seedAppointments, seedEnquiries } from '../data/seed'
 import {
   ConfirmDialog,
   EditAppointmentModal,
@@ -62,6 +63,7 @@ export default function AdminDashboard() {
   const { state, dispatch, session, adminProfile } = useApp()
   const [emailInput, setEmailInput] = useState('')
   const [passwordInput, setPasswordInput] = useState('')
+  const [demoMode, setDemoMode] = useState(false)
   const [authError, setAuthError] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
   const [roleForm, setRoleForm] = useState<{ userId: string; role: AdminProfile['role']; doctorId: string }>({
@@ -107,14 +109,15 @@ export default function AdminDashboard() {
   const tomorrowDate = new Date()
   tomorrowDate.setDate(tomorrowDate.getDate() + 1)
   const tomorrow = `${tomorrowDate.getFullYear()}-${String(tomorrowDate.getMonth() + 1).padStart(2, '0')}-${String(tomorrowDate.getDate()).padStart(2, '0')}`
-  const isDoctorPortal = adminProfile?.role === 'doctor'
+  const dashboardProfile: AdminProfile | null = demoMode ? { role: 'receptionist' } : adminProfile
+  const isDoctorPortal = dashboardProfile?.role === 'doctor'
   const portalDoctor = isDoctorPortal
-    ? state.doctors.find((d) => d.id === adminProfile?.doctorId)
+    ? state.doctors.find((d) => d.id === dashboardProfile?.doctorId)
     : null
   const visibleAppointments = useMemo(() => {
-    if (!isDoctorPortal || !adminProfile?.doctorId) return state.appointments
-    return state.appointments.filter((a) => a.doctorId === adminProfile.doctorId)
-  }, [adminProfile?.doctorId, isDoctorPortal, state.appointments])
+    if (!isDoctorPortal || !dashboardProfile?.doctorId) return state.appointments
+    return state.appointments.filter((a) => a.doctorId === dashboardProfile.doctorId)
+  }, [dashboardProfile?.doctorId, isDoctorPortal, state.appointments])
 
   const stats = useMemo(() => ({
     total: visibleAppointments.length,
@@ -240,6 +243,10 @@ export default function AdminDashboard() {
   }, [search, filterDoctor, filterStatus, filterService])
 
   const updateStatus = async (id: string, status: Appointment['status']) => {
+    if (demoMode) {
+      toast('The sample dashboard is read-only')
+      return
+    }
     setUpdatingId(id)
     try {
       await dispatch({ type: 'UPDATE_APPOINTMENT_STATUS', payload: { id, status } })
@@ -252,6 +259,10 @@ export default function AdminDashboard() {
   }
 
   const handleOpenConfirmationWhatsApp = (apt: Appointment) => {
+    if (demoMode) {
+      toast('Messages are disabled for fictional demo patients')
+      return
+    }
     const phoneClean = apt.phone.replace(/[^0-9]/g, '')
     const msg = encodeURIComponent(
       `Your appointment at ${state.clinic.name} is confirmed!\n\n📅 Date: ${formatDate(apt.date)}\n⏰ Time: ${formatTime(apt.time)}\n👨‍⚕️ Doctor: ${state.doctors.find((d) => d.id === apt.doctorId)?.name || ''}\n📋 Service: ${apt.service}\n\nPlease arrive 10 minutes early.`
@@ -260,6 +271,10 @@ export default function AdminDashboard() {
   }
 
   const resolveEnquiry = async (id: string) => {
+    if (demoMode) {
+      toast('The sample dashboard is read-only')
+      return
+    }
     try {
       await dispatch({ type: 'RESOLVE_ENQUIRY', payload: id })
       toast.success('Enquiry marked as resolved')
@@ -269,6 +284,10 @@ export default function AdminDashboard() {
   }
 
   const handleReply = async (id: string) => {
+    if (demoMode) {
+      toast('The sample dashboard is read-only')
+      return
+    }
     if (!replyText.trim()) {
       toast.error('Please enter a reply')
       return
@@ -408,23 +427,45 @@ export default function AdminDashboard() {
   }
 
   const handleLogout = async () => {
+    if (demoMode) {
+      await dispatch({
+        type: 'LOAD_ADMIN_DATA',
+        payload: { appointments: [], enquiries: [], auditLogs: [], adminRoles: [] },
+      })
+      setDemoMode(false)
+      return
+    }
     if (!supabase) return
     await supabase.auth.signOut()
   }
 
-  const canManageRoles = adminProfile?.role === 'owner'
+  const handleOpenDemo = async () => {
+    await dispatch({
+      type: 'LOAD_ADMIN_DATA',
+      payload: {
+        appointments: seedAppointments,
+        enquiries: seedEnquiries,
+        auditLogs: [],
+        adminRoles: [],
+      },
+    })
+    setTab('appointments')
+    setDemoMode(true)
+  }
+
+  const canManageRoles = dashboardProfile?.role === 'owner'
   const queueDoctors = isDoctorPortal && portalDoctor ? [portalDoctor] : state.doctors
   const visibleTabs: Tab[] =
-    adminProfile?.role === 'owner'
+    dashboardProfile?.role === 'owner'
       ? ['appointments', 'calendar', 'patients', 'enquiries', 'reports', 'staff', 'audit', 'settings']
-      : adminProfile?.role === 'receptionist'
+      : dashboardProfile?.role === 'receptionist'
         ? ['appointments', 'calendar', 'patients', 'enquiries', 'reports', 'audit']
-        : adminProfile?.role === 'doctor'
+        : dashboardProfile?.role === 'doctor'
           ? ['appointments', 'calendar', 'patients']
           : ['appointments', 'calendar', 'patients']
   const activeTab = visibleTabs.includes(tab) ? tab : visibleTabs[0]
 
-  if (!session) {
+  if (!session && !demoMode) {
     return (
       <div className="mx-auto max-w-md px-4 py-20">
         <Card className="text-center">
@@ -456,6 +497,15 @@ export default function AdminDashboard() {
               <Shield size={16} /> {authLoading ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
+          <div className="my-5 flex items-center gap-3 text-xs text-text-muted">
+            <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+          </div>
+          <Button type="button" variant="outline" className="w-full" onClick={handleOpenDemo}>
+            <Users size={16} /> View Sample Dashboard
+          </Button>
+          <p className="mt-3 text-xs leading-relaxed text-text-muted">
+            Opens a read-only dashboard with fictional Nepali patients. No login or personal data is used.
+          </p>
         </Card>
       </div>
     )
@@ -463,6 +513,12 @@ export default function AdminDashboard() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-10">
+      {demoMode && (
+        <div className="mb-4 flex flex-col gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-950 sm:flex-row sm:items-center sm:justify-between">
+          <p><strong>Sample dashboard:</strong> all names, phone numbers, emails and appointments below are fictional. Changes and messages are disabled.</p>
+          <Button size="sm" variant="outline" onClick={handleLogout}>Exit demo</Button>
+        </div>
+      )}
       <div className="mb-6 rounded-2xl border border-border bg-white/95 p-5 shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
@@ -471,9 +527,9 @@ export default function AdminDashboard() {
                 {isDoctorPortal ? <Stethoscope size={13} /> : <Shield size={13} />}
                 {isDoctorPortal ? 'Doctor Portal' : 'Admin Dashboard'}
               </span>
-              {adminProfile && (
+              {dashboardProfile && (
                 <span className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-muted">
-                  {adminProfile.role}
+                  {demoMode ? 'read-only demo' : dashboardProfile.role}
                 </span>
               )}
             </div>
@@ -504,7 +560,7 @@ export default function AdminDashboard() {
               </Button>
             )}
             <Button variant="ghost" size="sm" onClick={handleLogout}>
-              <Lock size={14} /> Lock
+              <Lock size={14} /> {demoMode ? 'Exit demo' : 'Lock'}
             </Button>
           </div>
         </div>
@@ -861,16 +917,22 @@ export default function AdminDashboard() {
                             <div>
                               <p className="font-medium text-text-primary flex items-center gap-1.5">{a.patientName}{isNewAppointment(a.createdAt) && <span className="text-[10px] font-semibold text-white bg-blue-500 px-1.5 py-0.5 rounded-full">New</span>}</p>
                               <div className="flex items-center gap-1 mt-0.5">
-                                <a href={`tel:${a.phone}`} className="text-xs text-primary hover:underline">{a.phone}</a>
-                                <a
-                                  href={`https://wa.me/${phoneClean}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-green-600 hover:text-green-700"
-                                  title="WhatsApp"
-                                >
-                                  <MessageCircle size={12} />
-                                </a>
+                                {demoMode ? (
+                                  <span className="text-xs text-text-muted">{a.phone}</span>
+                                ) : (
+                                  <>
+                                    <a href={`tel:${a.phone}`} className="text-xs text-primary hover:underline">{a.phone}</a>
+                                    <a
+                                      href={`https://wa.me/${phoneClean}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-green-600 hover:text-green-700"
+                                      title="WhatsApp"
+                                    >
+                                      <MessageCircle size={12} />
+                                    </a>
+                                  </>
+                                )}
                               </div>
                             </div>
                           </td>
@@ -882,25 +944,29 @@ export default function AdminDashboard() {
                           <td className="py-3 px-3"><StatusBadge status={a.status} /></td>
                           <td className="py-3 px-3">
                             <div className="flex gap-1 flex-wrap">
-                              {a.status === 'Pending' && (
-                                <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Confirmed')}>
-                                  {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
-                                  Confirm
-                                </Button>
+                              {!demoMode && (
+                                <>
+                                  {a.status === 'Pending' && (
+                                    <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Confirmed')}>
+                                      {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
+                                      Confirm
+                                    </Button>
+                                  )}
+                                  {a.status === 'Confirmed' && (
+                                    <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Completed')}>
+                                      {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
+                                      Complete
+                                    </Button>
+                                  )}
+                                  {(a.status === 'Pending' || a.status === 'Confirmed') && (
+                                    <Button size="sm" variant="danger" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Cancelled')}>Cancel</Button>
+                                  )}
+                                  <Button size="sm" variant="secondary" onClick={() => handleOpenConfirmationWhatsApp(a)}>
+                                    <MessageCircle size={12} /> WhatsApp
+                                  </Button>
+                                  <Button size="sm" variant="outline" onClick={() => setEditingAppointment(a)}>Edit</Button>
+                                </>
                               )}
-                              {a.status === 'Confirmed' && (
-                                <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Completed')}>
-                                  {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
-                                  Complete
-                                </Button>
-                              )}
-                              {(a.status === 'Pending' || a.status === 'Confirmed') && (
-                                <Button size="sm" variant="danger" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Cancelled')}>Cancel</Button>
-                              )}
-                              <Button size="sm" variant="secondary" onClick={() => handleOpenConfirmationWhatsApp(a)}>
-                                <MessageCircle size={12} /> WhatsApp
-                              </Button>
-                              <Button size="sm" variant="outline" onClick={() => setEditingAppointment(a)}>Edit</Button>
                               <Button size="sm" variant="outline" onClick={() => setSelectedAppointment(a)}>Details</Button>
                               <Button size="sm" variant="ghost" onClick={() => setSelectedPhone(a.phone)}>History</Button>
                             </div>
@@ -930,36 +996,46 @@ export default function AdminDashboard() {
                       <div className="flex items-center gap-2 text-xs text-text-muted mb-3 flex-wrap">
                         <span>{formatDate(a.date)}</span>
                         <span>{formatTime(a.time)}</span>
-                        <a href={`tel:${a.phone}`} className="text-primary hover:underline">{a.phone}</a>
-                        <a
-                          href={`https://wa.me/${phoneClean}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-green-600 hover:text-green-700 inline-flex items-center gap-0.5"
-                        >
-                          <MessageCircle size={12} /> WhatsApp
-                        </a>
+                        {demoMode ? (
+                          <span>{a.phone}</span>
+                        ) : (
+                          <>
+                            <a href={`tel:${a.phone}`} className="text-primary hover:underline">{a.phone}</a>
+                            <a
+                              href={`https://wa.me/${phoneClean}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-green-600 hover:text-green-700 inline-flex items-center gap-0.5"
+                            >
+                              <MessageCircle size={12} /> WhatsApp
+                            </a>
+                          </>
+                        )}
                       </div>
                       <div className="flex gap-2 flex-wrap">
-                        {a.status === 'Pending' && (
-                          <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Confirmed')}>
-                            {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
-                            Confirm
-                          </Button>
+                        {!demoMode && (
+                          <>
+                            {a.status === 'Pending' && (
+                              <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Confirmed')}>
+                                {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
+                                Confirm
+                              </Button>
+                            )}
+                            {a.status === 'Confirmed' && (
+                              <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Completed')}>
+                                {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
+                                Complete
+                              </Button>
+                            )}
+                            {(a.status === 'Pending' || a.status === 'Confirmed') && (
+                              <Button size="sm" variant="danger" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Cancelled')}>Cancel</Button>
+                            )}
+                            <Button size="sm" variant="secondary" onClick={() => handleOpenConfirmationWhatsApp(a)}>
+                              <MessageCircle size={12} /> WhatsApp
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => setEditingAppointment(a)}>Edit</Button>
+                          </>
                         )}
-                        {a.status === 'Confirmed' && (
-                          <Button size="sm" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Completed')}>
-                            {updatingId === a.id ? <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
-                            Complete
-                          </Button>
-                        )}
-                        {(a.status === 'Pending' || a.status === 'Confirmed') && (
-                          <Button size="sm" variant="danger" disabled={updatingId === a.id} onClick={() => updateStatus(a.id, 'Cancelled')}>Cancel</Button>
-                        )}
-                        <Button size="sm" variant="secondary" onClick={() => handleOpenConfirmationWhatsApp(a)}>
-                          <MessageCircle size={12} /> WhatsApp
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => setEditingAppointment(a)}>Edit</Button>
                         <Button size="sm" variant="outline" onClick={() => setSelectedAppointment(a)}>Details</Button>
                         <Button size="sm" variant="ghost" onClick={() => setSelectedPhone(a.phone)}>History</Button>
                       </div>
@@ -1000,7 +1076,7 @@ export default function AdminDashboard() {
                     <tr key={p.phone} className="border-b border-border hover:bg-surface/50 transition-colors">
                       <td className="py-3 px-3 font-medium text-text-primary">{p.name}</td>
                       <td className="py-3 px-3">
-                        <a href={`tel:${p.phone}`} className="text-primary hover:underline">{p.phone}</a>
+                        {demoMode ? p.phone : <a href={`tel:${p.phone}`} className="text-primary hover:underline">{p.phone}</a>}
                       </td>
                       <td className="py-3 px-3 text-text-primary">{p.visits}</td>
                       <td className="py-3 px-3 text-text-muted">{formatDate(p.lastVisit)}</td>
@@ -1245,21 +1321,27 @@ export default function AdminDashboard() {
 
                       <div className="flex flex-wrap gap-3 mt-2 text-xs text-text-muted">
                         <span>Category: {e.category}</span>
-                        <a href={`tel:${e.phone}`} className="text-primary hover:underline">{e.phone}</a>
-                        <a
-                          href={`https://wa.me/${e.phone.replace(/[^0-9]/g, '')}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-green-600 hover:text-green-700 inline-flex items-center gap-0.5"
-                        >
-                          <MessageCircle size={12} /> WhatsApp
-                        </a>
+                        {demoMode ? (
+                          <span>{e.phone}</span>
+                        ) : (
+                          <>
+                            <a href={`tel:${e.phone}`} className="text-primary hover:underline">{e.phone}</a>
+                            <a
+                              href={`https://wa.me/${e.phone.replace(/[^0-9]/g, '')}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-green-600 hover:text-green-700 inline-flex items-center gap-0.5"
+                            >
+                              <MessageCircle size={12} /> WhatsApp
+                            </a>
+                          </>
+                        )}
                         <span>{e.email}</span>
                         <span>{formatDate(e.submittedAt)}</span>
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      {e.status === 'Pending' && (
+                      {!demoMode && e.status === 'Pending' && (
                         <>
                           <Button size="sm" onClick={() => { setReplyEnquiryId(e.id); setReplyText('') }}>
                             Reply
