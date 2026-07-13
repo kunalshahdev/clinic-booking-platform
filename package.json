@@ -12,6 +12,7 @@
     "check": "npm run lint && npm run typecheck && npm run test",
     "e2e": "playwright test",
     "demo:owner": "node scripts/create-demo-owner.mjs",
+    "demo:record": "node scripts/record-demo.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
