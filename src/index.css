@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #005B57;
+  --color-primary-light: #2DD4BF;
+  --color-primary-dark: #003D3A;
+  --color-secondary: #1E40AF;
+  --color-accent: #0F766E;
+  --color-warning: #9A5800;
+  --color-danger: #B42318;
+  --color-surface: #F5FBFA;
+  --color-surface-alt: #DDF1EE;
+  --color-border: #7EA9A2;
+  --color-text-primary: #0F172A;
+  --color-text-muted: #334155;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--color-text-primary);
+  background:
+    radial-gradient(circle at top left, rgba(0, 91, 87, 0.16), transparent 28rem),
+    linear-gradient(180deg, #ffffff 0%, var(--color-surface) 48%, #ffffff 100%);
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  color: #0F172A;
+  background: rgba(45, 212, 191, 0.36);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
