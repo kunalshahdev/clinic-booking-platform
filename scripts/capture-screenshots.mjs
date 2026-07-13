@@ -6,11 +6,16 @@ const baseURL = process.env.DEMO_URL || 'https://clinic-booking-platform.vercel.
 const ownerEmail = process.env.DEMO_OWNER_EMAIL
 const ownerPassword = process.env.DEMO_OWNER_PASSWORD
 
-if (!ownerEmail || !ownerPassword) {
-  throw new Error('DEMO_OWNER_EMAIL and DEMO_OWNER_PASSWORD are required')
-}
-
 await mkdir('public/screenshots', { recursive: true })
+
+async function waitForPage(page) {
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() => document.fonts.ready)
+  await page.addStyleTag({
+    content: 'header { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: white !important; }',
+  })
+  await page.waitForTimeout(500)
+}
 
 const browser = await chromium.launch({ headless: true })
 const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -25,18 +30,25 @@ await page.getByAltText(/doctor speaking with a patient/i).evaluate((image) => {
     image.addEventListener('error', reject, { once: true })
   })
 })
-await page.screenshot({ path: 'public/screenshots/home-desktop.png', fullPage: true })
+await waitForPage(page)
+await page.screenshot({ path: 'public/screenshots/home-desktop.png', fullPage: false })
 
 await page.goto(`${baseURL}/book-appointment`, { waitUntil: 'domcontentloaded' })
 await page.getByRole('heading', { name: 'Book Appointment' }).waitFor()
-await page.screenshot({ path: 'public/screenshots/booking-desktop.png', fullPage: true })
+await waitForPage(page)
+await page.screenshot({ path: 'public/screenshots/booking-desktop.png', fullPage: false })
 
-await page.goto(`${baseURL}/admin`, { waitUntil: 'domcontentloaded' })
-await page.getByLabel(/^email/i).fill(ownerEmail)
-await page.getByLabel(/^password/i).fill(ownerPassword)
-await page.getByRole('button', { name: /sign in/i }).click()
-await page.getByText('Admin Dashboard', { exact: true }).waitFor({ timeout: 15000 })
-await page.screenshot({ path: 'public/screenshots/admin-dashboard.png', fullPage: false })
+if (ownerEmail && ownerPassword) {
+  await page.goto(`${baseURL}/admin`, { waitUntil: 'domcontentloaded' })
+  await page.getByLabel(/^email/i).fill(ownerEmail)
+  await page.getByLabel(/^password/i).fill(ownerPassword)
+  await page.getByRole('button', { name: /sign in/i }).click()
+  await page.getByText('Admin Dashboard', { exact: true }).waitFor({ timeout: 15000 })
+  await waitForPage(page)
+  await page.screenshot({ path: 'public/screenshots/admin-dashboard.png', fullPage: false })
+} else {
+  console.log('Admin screenshot skipped (demo login not provided)')
+}
 
 await desktop.close()
 
@@ -51,10 +63,12 @@ await mobilePage.getByAltText(/doctor speaking with a patient/i).evaluate((image
     image.addEventListener('error', reject, { once: true })
   })
 })
+await waitForPage(mobilePage)
 await mobilePage.screenshot({ path: 'public/screenshots/home-mobile.png', fullPage: true })
 
 await mobilePage.goto(`${baseURL}/book-appointment`, { waitUntil: 'domcontentloaded' })
 await mobilePage.getByRole('heading', { name: 'Book Appointment' }).waitFor()
+await waitForPage(mobilePage)
 await mobilePage.screenshot({ path: 'public/screenshots/booking-mobile.png', fullPage: true })
 
 await mobile.close()

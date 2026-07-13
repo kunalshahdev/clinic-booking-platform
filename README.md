@@ -1,84 +1,63 @@
-# Clinic Booking Platform
+# Clinic Booking Website
 
-[![Tests](https://github.com/kunalshahdev/clinic-booking-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kunalshahdev/clinic-booking-platform/actions/workflows/ci.yml)
-[![Live site](https://img.shields.io/badge/Live%20site-Vercel-black?logo=vercel)](https://clinic-booking-platform.vercel.app)
-[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)](LICENSE)
+This is a clinic appointment booking website I made while learning React, TypeScript and Supabase.
 
-I built this project to learn how a real clinic booking website could work from start to finish. Patients can book an appointment or send an enquiry, while clinic staff can manage bookings from a protected dashboard.
+Patients can check the doctors and services, choose an available time and book an appointment. I also made an admin dashboard for clinic staff to manage bookings and enquiries.
 
-**Live site:** [clinic-booking-platform.vercel.app](https://clinic-booking-platform.vercel.app)
+**Live demo:** [clinic-booking-platform.vercel.app](https://clinic-booking-platform.vercel.app)
 
-> This is a portfolio demo. The clinic, doctors, patients, phone numbers, and enquiries are sample data only.
+> This is a learning project. The clinic, doctors and patient details shown in the demo are not real.
 
 ## Screenshots
 
 ### Home page
 
-![Home page](public/screenshots/home-desktop.png)
+![Home page of the clinic website](public/screenshots/home-desktop.png)
 
-### Appointment booking
+### Booking page
 
-![Appointment booking form](public/screenshots/booking-desktop.png)
+![Appointment booking page](public/screenshots/booking-desktop.png)
 
 ### Admin dashboard
 
-![Admin dashboard](public/screenshots/admin-dashboard.png)
+![Clinic admin dashboard](public/screenshots/admin-dashboard.png)
 
-### Mobile view
-
-<img src="public/screenshots/home-mobile.png" alt="Mobile home page" width="360" />
-
-## What the project can do
-
-For patients:
+## Features
 
 - View clinic services and doctors
-- Check available dates and time slots
-- Book an appointment online
-- Send a general enquiry
-- Contact the clinic through phone or WhatsApp
+- Book an appointment using available dates and time slots
+- Send an enquiry to the clinic
+- Responsive design for desktop and mobile
+- Admin login and dashboard
+- Search and manage appointments
+- View patients and their appointment history
+- Manage doctors, services and closed dates
+- Different roles for owner, receptionist, doctor and viewer
+- Export appointment data
 
-For clinic staff:
+## Tech I used
 
-- Sign in to a protected admin dashboard
-- Search, filter, confirm, complete, or cancel appointments
-- View patient history and enquiries
-- Manage doctors, services, clinic information, and closed dates
-- Assign owner, receptionist, doctor, and viewer roles
-- Export appointment data and backups
+- React
+- TypeScript
+- Tailwind CSS
+- Supabase
+- PostgreSQL
+- Vite
+- Playwright
+- Vercel
 
-## Tools I used
+## What I learned
 
-- React and TypeScript for the website
-- Tailwind CSS for styling
-- Supabase for PostgreSQL, authentication, and Row Level Security
-- Vercel for hosting
-- Playwright for browser tests
-- GitHub Actions for automatic checks
+This project helped me understand how a frontend connects with a database and authentication system. I also learned that form validation is not enough on its own, so I added database checks to stop two people from booking the same doctor and time slot.
 
-## Source availability
+I worked on protecting patient data with Supabase Row Level Security, handling different admin roles, writing browser tests and making the booking process work on mobile screens.
 
-The source code is public so recruiters and other developers can review my work. It is not an open-source project. Permission is not granted to copy, modify, redistribute, resell, or use this project commercially.
+## Project note
 
-See [LICENSE](LICENSE) for the full terms. Contact me directly if you want permission to use any part of the project.
+This is a single-clinic portfolio project, not a finished hospital system. It does not have online payments, SMS reminders or a medical privacy review. Please do not enter real patient information in the demo.
 
-The database design includes Row Level Security. Public visitors can see clinic information and available slots, but they cannot read private appointment or patient records.
-
-## Things I focused on
-
-- Preventing two active bookings for the same doctor, date, and time
-- Checking appointment rules in PostgreSQL as well as in the browser
-- Keeping patient records behind authenticated staff access
-- Making Nepali phone number formats work consistently
-- Keeping destructive reset tools out of the production interface
-- Making the booking flow usable on mobile screens
-
-## Current limitations
-
-This is a single-clinic learning project, not a finished hospital system. It does not include online payments, SMS reminders, or a medical privacy/compliance review. Real patient information should not be entered into the public demo.
-
-## License
+## Usage and copyright
 
 Copyright (c) 2026 Kunal Shah. All rights reserved.
 
-This is source-visible portfolio software, not open-source software. Copying, modification, redistribution, resale, and commercial use are prohibited without prior written permission. See [LICENSE](LICENSE).
+The code is public so people can review my work, but it is not open-source software. Copying, modifying, redistributing, reselling or using this project commercially is not allowed without my written permission. See [LICENSE](LICENSE) for the full terms.
