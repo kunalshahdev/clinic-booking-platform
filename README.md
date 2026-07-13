@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/kunalshahdev/clinic-booking-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/kunalshahdev/clinic-booking-platform/actions/workflows/ci.yml)
 [![Live site](https://img.shields.io/badge/Live%20site-Vercel-black?logo=vercel)](https://clinic-booking-platform.vercel.app)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)](LICENSE)
 
 I built this project to learn how a real clinic booking website could work from start to finish. Patients can book an appointment or send an enquiry, while clinic staff can manage bookings from a protected dashboard.
 
@@ -56,44 +56,13 @@ For clinic staff:
 - Playwright for browser tests
 - GitHub Actions for automatic checks
 
-## Run it on your computer
+## Source availability
 
-You need Node.js 18 or newer.
+The source code is public so recruiters and other developers can review my work. It is not an open-source project. Permission is not granted to copy, modify, redistribute, resell, or use this project commercially.
 
-```bash
-git clone https://github.com/kunalshahdev/clinic-booking-platform.git
-cd clinic-booking-platform
-npm install
-cp .env.example .env
-npm run dev
-```
+See [LICENSE](LICENSE) for the full terms. Contact me directly if you want permission to use any part of the project.
 
-Add your own Supabase values to `.env`:
-
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-```
-
-The website will also run with local sample data when these values are empty.
-
-## Set up Supabase
-
-1. Create a Supabase project.
-2. Open the SQL Editor.
-3. Run the files in `supabase/migrations` from `001` to `008`.
-4. Run `supabase/demo_seed.sql` if you want the same sample data as the live demo.
-5. Create a user in Supabase Authentication for dashboard access.
-
-The database includes Row Level Security. Public visitors can see clinic information and available slots, but they cannot read private appointment or patient records.
-
-## Useful commands
-
-```bash
-npm run check   # lint, TypeScript, smoke tests, and unit tests
-npm run e2e     # browser tests
-npm run build   # production build
-```
+The database design includes Row Level Security. Public visitors can see clinic information and available slots, but they cannot read private appointment or patient records.
 
 ## Things I focused on
 
@@ -110,4 +79,6 @@ This is a single-clinic learning project, not a finished hospital system. It doe
 
 ## License
 
-MIT
+Copyright (c) 2026 Kunal Shah. All rights reserved.
+
+This is source-visible portfolio software, not open-source software. Copying, modification, redistribution, resale, and commercial use are prohibited without prior written permission. See [LICENSE](LICENSE).
