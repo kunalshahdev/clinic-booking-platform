@@ -13,6 +13,7 @@
     "e2e": "playwright test",
     "demo:owner": "node scripts/create-demo-owner.mjs",
     "demo:record": "node scripts/record-demo.mjs",
+    "demo:screenshots": "node scripts/capture-screenshots.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
